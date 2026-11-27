@@ -22,7 +22,7 @@ using namespace std::string_view_literals;
 
 namespace {
 
-using namespace gucc::network;
+using namespace gucc::network;  // NOLINT(google-build-using-namespace)
 
 constexpr auto kSystemConnections   = "/etc/NetworkManager/system-connections"sv;
 constexpr auto kConnectionExtension = ".nmconnection"sv;

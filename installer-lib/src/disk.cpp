@@ -669,6 +669,7 @@ auto blkid_devices_by_luks(std::string_view blkid_export, bool is_luks) noexcept
 
     // one block of `KEY=value` lines per device, blocks separated by an empty line
     const auto matching_device = [is_luks](std::string_view block) -> std::optional<std::string> {
+        // NOLINTNEXTLINE(misc-const-correctness): split view is not const-iterable
         auto lines         = gucc::utils::make_split_view(block);
         const auto devname = gucc::utils::value_of(lines, "DEVNAME"sv);
         if (!devname || (gucc::utils::value_of(lines, "TYPE"sv) == "crypto_LUKS"sv) != is_luks) {

@@ -43,7 +43,7 @@ Usage: cachyos-installer [--config <path>] [--dry-run] [--version]
 Must be run as root with an active network connection.
 )";
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) {  // NOLINT(misc-const-correctness): standard main signature
     std::string config_path{"settings.json"};
     bool dry_run{false};
     for (int i = 1; i < argc; ++i) {

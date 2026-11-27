@@ -37,7 +37,7 @@ auto parse_mtab_content(std::string_view mtab_content, std::string_view root_mou
 
         // e.g format: <device> <mountpoint> <fstype> <options>
         std::array<std::string_view, 4> fields{};
-        const auto filled = std::ranges::copy(utils::words(*line, " "sv) | std::ranges::views::take(fields.size()), fields.begin()).out;
+        auto* const filled = std::ranges::copy(utils::words(*line, " "sv) | std::ranges::views::take(fields.size()), fields.begin()).out;
         if (std::ranges::distance(fields.begin(), filled) < 3) {
             continue;
         }

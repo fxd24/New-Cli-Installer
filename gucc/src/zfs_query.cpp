@@ -48,7 +48,8 @@ namespace gucc::fs::zfs_query::detail {
 auto parse_zfs_size(std::string_view size_str) noexcept -> std::uint64_t {
     double value{0};
     const auto* const end_ptr = size_str.data() + size_str.size();
-    const auto result         = std::from_chars(size_str.data(), end_ptr, value);
+    // NOLINTNEXTLINE(bugprone-suspicious-stringview-data-usage): bounded by end_ptr
+    const auto result = std::from_chars(size_str.data(), end_ptr, value);
     if (result.ec != std::errc{}) {
         return 0;
     }
@@ -84,7 +85,7 @@ auto parse_dataset_fields(std::vector<std::string> fields) noexcept
     ds.encryption = (fields[6] != "off"sv && fields[6] != "-"sv);
 
     if (fields[7] != "-"sv) {
-        if (auto rs = gucc::utils::parse_uint<std::uint32_t>(fields[7]); rs.value_or(0) > 0) {
+        if (const auto rs = gucc::utils::parse_uint<std::uint32_t>(fields[7]); rs.value_or(0) > 0) {
             ds.recordsize = rs;
         }
     }

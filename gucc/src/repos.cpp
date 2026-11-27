@@ -22,11 +22,11 @@ using namespace std::string_literals;
 
 namespace {
 
-static constexpr auto CACHYOS_V1_REPO_STR     = R"(
+constexpr auto CACHYOS_V1_REPO_STR     = R"(
 [cachyos]
 Include = /etc/pacman.d/cachyos-mirrorlist
 )"sv;
-static constexpr auto CACHYOS_V3_REPO_STR     = R"(
+constexpr auto CACHYOS_V3_REPO_STR     = R"(
 [cachyos-v3]
 Include = /etc/pacman.d/cachyos-v3-mirrorlist
 [cachyos-core-v3]
@@ -34,7 +34,7 @@ Include = /etc/pacman.d/cachyos-v3-mirrorlist
 [cachyos-extra-v3]
 Include = /etc/pacman.d/cachyos-v3-mirrorlist
 )"sv;
-static constexpr auto CACHYOS_V4_REPO_STR     = R"(
+constexpr auto CACHYOS_V4_REPO_STR     = R"(
 [cachyos-v4]
 Include = /etc/pacman.d/cachyos-v4-mirrorlist
 [cachyos-core-v4]
@@ -42,7 +42,7 @@ Include = /etc/pacman.d/cachyos-v4-mirrorlist
 [cachyos-extra-v4]
 Include = /etc/pacman.d/cachyos-v4-mirrorlist
 )"sv;
-static constexpr auto CACHYOS_ZNVER4_REPO_STR = R"(
+constexpr auto CACHYOS_ZNVER4_REPO_STR = R"(
 [cachyos-znver4]
 Include = /etc/pacman.d/cachyos-v4-mirrorlist
 [cachyos-core-znver4]

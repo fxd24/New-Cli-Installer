@@ -88,7 +88,7 @@ inline void parse_toml_array(const toml::array* arr, std::vector<std::string>& v
         return;
     }
     for (const auto& node_el : *arr) {
-        auto elem = node_el.value<std::string_view>().value_or(""sv);
+        const auto elem = node_el.value<std::string_view>().value_or(""sv);
         if (!elem.empty()) {
             vec.emplace_back(elem);
         }
@@ -142,10 +142,10 @@ inline void parse_toml_service_array(const toml::array* arr, std::vector<gucc::p
         if (tbl == nullptr) {
             continue;
         }
-        auto name       = (*tbl)["name"].value<std::string_view>().value_or(""sv);
-        auto action_str = (*tbl)["action"].value<std::string_view>().value_or("enable"sv);
-        auto user       = (*tbl)["user"].value<bool>().value_or(false);
-        auto urgent     = (*tbl)["urgent"].value<bool>().value_or(false);
+        const auto name       = (*tbl)["name"].value<std::string_view>().value_or(""sv);
+        const auto action_str = (*tbl)["action"].value<std::string_view>().value_or("enable"sv);
+        const auto user       = (*tbl)["user"].value<bool>().value_or(false);
+        const auto urgent     = (*tbl)["urgent"].value<bool>().value_or(false);
         if (name.empty()) {
             continue;
         }

@@ -27,7 +27,7 @@ class [[nodiscard]] ScopedMount final {
     auto operator=(ScopedMount&& other) noexcept -> ScopedMount& = default;
 
     // NOTE: never call on moved.
-    auto path() const noexcept -> std::string_view { return *m_mount; }
+    [[nodiscard]] auto path() const noexcept -> std::string_view { return *m_mount; }
 
     // deleted
     ScopedMount(const ScopedMount&)                    = delete;

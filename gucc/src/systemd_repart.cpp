@@ -99,11 +99,9 @@ auto get_repart_type(fs::FilesystemType fs_type, std::string_view mountpoint) no
     }
 
     // Handle EFI/boot partitions
-    if (fs_type == fs::FilesystemType::Vfat) {
-        // NOTE: ignore xbootldr for /boot due to some issues with systemd-boot&fstab
-        if (mountpoint == "/boot"sv || mountpoint == "/boot/efi"sv || mountpoint == "/efi"sv) {
-            return "esp"sv;
-        }
+    // NOTE: ignore xbootldr for /boot due to some issues with systemd-boot&fstab
+    if (fs_type == fs::FilesystemType::Vfat && (mountpoint == "/boot"sv || mountpoint == "/boot/efi"sv || mountpoint == "/efi"sv)) {
+        return "esp"sv;
     }
 
     // Handle based on mountpoint

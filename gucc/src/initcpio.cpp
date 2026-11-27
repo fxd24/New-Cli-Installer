@@ -98,7 +98,7 @@ struct Key {
 };
 
 // map every field
-static constexpr std::array KEYS{
+constexpr std::array KEYS{
     Key{.joined = &Joined::modules, .name = "MODULES"sv, .field = &InitcpioArrays::modules},
     Key{.joined = &Joined::files, .name = "FILES"sv, .field = &InitcpioArrays::files},
     Key{.joined = &Joined::hooks, .name = "HOOKS"sv, .field = &InitcpioArrays::hooks},

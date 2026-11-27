@@ -53,7 +53,7 @@
 #include <fmt/compile.h>
 #include <fmt/ranges.h>
 
-using namespace ftxui;
+using namespace ftxui;  // NOLINT(google-build-using-namespace)
 using namespace std::string_literals;
 using namespace std::string_view_literals;
 
@@ -316,8 +316,8 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     // Pre-load data sources
     auto device_list = installer::data::get_device_list();
 
-    const auto bootloaders = cachyos::installer::data::available_bootloaders(tui::state().inputs.ctx.system_mode);
-    auto bootloader_list   = bootloaders
+    const auto bootloaders     = cachyos::installer::data::available_bootloaders(tui::state().inputs.ctx.system_mode);
+    const auto bootloader_list = bootloaders
         | std::ranges::views::transform([](gucc::bootloader::BootloaderType bl) { return std::string{gucc::bootloader::bootloader_to_string(bl)}; })
         | std::ranges::to<std::vector<std::string>>();
 
@@ -371,7 +371,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     auto screen = ScreenInteractive::Fullscreen();
 
     // Validation (defined early so on_enter callbacks can use go_next)
-    auto validate_current_step = [&]() -> bool {
+    auto validate_current_step = [&] -> bool {
         error_msg.clear();
         switch (current_step) {
         case 1:  // Device
@@ -425,31 +425,32 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
             ++current_step;
         }
     };
-    auto go_back = [&] {
+    const auto go_back = [&] {
         if (current_step > 0) {
             --current_step;
         }
     };
-    auto go_cancel = [&] {
+    const auto go_cancel = [&] {
         cancelled = true;
         screen.ExitLoopClosure()();
     };
-    auto go_confirm = [&] {
-        if (!validate_current_step())
+    const auto go_confirm = [&] {
+        if (!validate_current_step()) {
             return;
+        }
         confirmed = true;
         screen.ExitLoopClosure()();
     };
 
     // Menu option with Enter advancing to next step
-    auto menu_on_enter    = [&] { go_next(); };
-    auto make_menu_option = [&] {
+    auto menu_on_enter          = [&] { go_next(); };
+    const auto make_menu_option = [&] {
         auto opt     = MenuOption::Vertical();
         opt.on_enter = menu_on_enter;
         return opt;
     };
     // Single-line input option (no newlines, Enter advances to next step)
-    auto make_input_option = [&](bool is_password = false) {
+    const auto make_input_option = [&](bool is_password = false) {
         InputOption opt;
         opt.password  = is_password;
         opt.multiline = false;
@@ -459,7 +460,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
 
     // Build step components
     // Step 0: Welcome
-    auto welcome_renderer = Renderer([&] {
+    const auto welcome_renderer = Renderer([&] {
         return vbox({
             text("Welcome to the CachyOS Installer") | bold | center,
             separator(),
@@ -470,22 +471,22 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     });
 
     // Step 1: Device
-    auto device_step = tui::detail::wizard_menu_step("Select the target installation device:", device_list, &sel_device, menu_on_enter);
+    const auto device_step = tui::detail::wizard_menu_step("Select the target installation device:", device_list, &sel_device, menu_on_enter);
 
     // Step 2: Bootloader
-    auto bootloader_step = tui::detail::wizard_menu_step("Select your bootloader:", bootloader_list, &sel_bootloader, menu_on_enter);
+    const auto bootloader_step = tui::detail::wizard_menu_step("Select your bootloader:", bootloader_list, &sel_bootloader, menu_on_enter);
 
     // Step 3: Filesystem
-    auto filesystem_step = tui::detail::wizard_menu_step("Select your filesystem:", filesystem_list, &sel_filesystem, menu_on_enter);
+    const auto filesystem_step = tui::detail::wizard_menu_step("Select your filesystem:", filesystem_list, &sel_filesystem, menu_on_enter);
 
     // Step 4: Hostname
-    auto hostname_step = tui::detail::wizard_input_step("Enter your hostname:", &inp_hostname, "hostname", false, menu_on_enter);
+    const auto hostname_step = tui::detail::wizard_input_step("Enter your hostname:", &inp_hostname, "hostname", false, menu_on_enter);
 
     // Step 5: Locale & Keyboard
-    auto locale_menu             = Menu(&locale_list, &sel_locale);
-    auto keymap_menu             = Menu(&keymap_list, &sel_keymap, make_menu_option());
-    auto locale_keymap_container = Container::Horizontal({locale_menu, keymap_menu});
-    auto locale_keymap_renderer  = Renderer(locale_keymap_container, [&] {
+    auto locale_menu                   = Menu(&locale_list, &sel_locale);
+    auto keymap_menu                   = Menu(&keymap_list, &sel_keymap, make_menu_option());
+    const auto locale_keymap_container = Container::Horizontal({locale_menu, keymap_menu});
+    const auto locale_keymap_renderer  = Renderer(locale_keymap_container, [&] {
         return vbox({
             text("Select your locale and keyboard layout:") | bold,
             separator(),
@@ -504,10 +505,10 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     });
 
     // Step 7: Timezone
-    auto tz_region_menu = Menu(&tz_regions, &sel_tz_region);
-    auto tz_zone_menu   = Menu(&tz_zones, &sel_tz_zone, make_menu_option());
-    auto tz_container   = Container::Horizontal({tz_region_menu, tz_zone_menu});
-    auto tz_renderer    = Renderer(tz_container, [&] {
+    auto tz_region_menu     = Menu(&tz_regions, &sel_tz_region);
+    auto tz_zone_menu       = Menu(&tz_zones, &sel_tz_zone, make_menu_option());
+    const auto tz_container = Container::Horizontal({tz_region_menu, tz_zone_menu});
+    const auto tz_renderer  = Renderer(tz_container, [&] {
         // Update zones when region changes
         if (sel_tz_region != last_tz_region && !tz_regions.empty()) {
             last_tz_region = sel_tz_region;
@@ -532,10 +533,10 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     });
 
     // Step 8: Root Password
-    auto root_pass_input         = Input(&inp_root_pass, "password", make_input_option(true));
-    auto root_pass_confirm_input = Input(&inp_root_pass_confirm, "confirm password", make_input_option(true));
-    auto root_pass_container     = Container::Vertical({root_pass_input, root_pass_confirm_input});
-    auto root_pass_renderer      = Renderer(root_pass_container, [&] {
+    auto root_pass_input           = Input(&inp_root_pass, "password", make_input_option(true));
+    auto root_pass_confirm_input   = Input(&inp_root_pass_confirm, "confirm password", make_input_option(true));
+    const auto root_pass_container = Container::Vertical({root_pass_input, root_pass_confirm_input});
+    const auto root_pass_renderer  = Renderer(root_pass_container, [&] {
         return vbox({
             text("Set root password:") | bold,
             separator(),
@@ -551,8 +552,8 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     auto user_pass_input         = Input(&inp_user_pass, "password", make_input_option(true));
     auto user_pass_confirm_input = Input(&inp_user_pass_confirm, "confirm password", make_input_option(true));
     auto user_shell_menu         = Menu(&shell_list, &sel_user_shell, make_menu_option());
-    auto user_container          = Container::Vertical({user_name_input, user_pass_input, user_pass_confirm_input, user_shell_menu});
-    auto user_renderer           = Renderer(user_container, [&] {
+    const auto user_container    = Container::Vertical({user_name_input, user_pass_input, user_pass_confirm_input, user_shell_menu});
+    const auto user_renderer     = Renderer(user_container, [&] {
         return vbox({
             text("Create user account:") | bold,
             separator(),
@@ -569,11 +570,11 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     });
 
     // Step 10: Kernel
-    auto kernel_step = tui::detail::wizard_menu_step("Select your kernel:", kernel_list, &sel_kernel, menu_on_enter);
+    const auto kernel_step = tui::detail::wizard_menu_step("Select your kernel:", kernel_list, &sel_kernel, menu_on_enter);
 
     // Step 11: Desktop
-    auto desktop_inner = tui::detail::wizard_menu_step("Select your desktop environment:", desktop_list, &sel_desktop, menu_on_enter);
-    auto desktop_step  = Renderer(desktop_inner, [&] {
+    auto desktop_inner      = tui::detail::wizard_menu_step("Select your desktop environment:", desktop_list, &sel_desktop, menu_on_enter);
+    const auto desktop_step = Renderer(desktop_inner, [&] {
         if (server_mode) {
             return vbox({
                 text("Desktop Environment") | bold,
@@ -585,7 +586,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     });
 
     // Helper to get current selection strings
-    auto get_selected_device = [&]() -> std::string {
+    auto get_selected_device = [&] -> std::string {
         if (device_list.empty()) {
             return "";
         }
@@ -593,32 +594,32 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     };
     // every mode offers some bootloader
     auto get_selected_bootloader = [&] { return entry_at(bootloaders, sel_bootloader); };
-    auto get_selected_filesystem = [&]() -> std::string {
+    auto get_selected_filesystem = [&] -> std::string {
         return entry_at(filesystem_list, sel_filesystem);
     };
-    auto get_selected_locale = [&]() -> std::string {
+    auto get_selected_locale = [&] -> std::string {
         if (locale_list.empty()) {
             return "";
         }
         return entry_at(locale_list, sel_locale);
     };
-    auto get_selected_keymap = [&]() -> std::string {
+    auto get_selected_keymap = [&] -> std::string {
         if (keymap_list.empty()) {
             return "";
         }
         return entry_at(keymap_list, sel_keymap);
     };
-    auto get_selected_timezone = [&]() -> std::string {
+    auto get_selected_timezone = [&] -> std::string {
         if (tz_regions.empty() || tz_zones.empty()) {
             return "";
         }
         return fmt::format(FMT_COMPILE("{}/{}"), entry_at(tz_regions, sel_tz_region),
             entry_at(tz_zones, sel_tz_zone));
     };
-    auto get_selected_kernel = [&]() -> std::string {
+    auto get_selected_kernel = [&] -> std::string {
         return entry_at(kernel_list, sel_kernel);
     };
-    auto get_selected_desktop = [&]() -> std::string {
+    auto get_selected_desktop = [&] -> std::string {
         if (server_mode) {
             return "---";
         }
@@ -626,7 +627,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     };
 
     // Step 12: Summary
-    auto summary_renderer = Renderer([&] {
+    const auto summary_renderer = Renderer([&] {
         Elements lines;
         lines.push_back(text("Review your selections:") | bold);
         lines.push_back(separator());
@@ -678,7 +679,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
 
     // Intercept Tab/Shift+Tab to toggle focus between step content and nav buttons
     // without changing Menu selections
-    auto main_with_tab = CatchEvent(main_container, [&](Event event) -> bool {
+    const auto main_with_tab = CatchEvent(main_container, [&](Event event) -> bool {
         if (event == Event::Tab) {
             // Move focus from step content to nav buttons (or cycle within nav)
             if (main_container->ActiveChild() == tab) {
@@ -699,7 +700,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
         return false;
     });
 
-    auto main_renderer = Renderer(main_with_tab, [&] {
+    const auto main_renderer = Renderer(main_with_tab, [&] {
         const bool is_first   = (current_step == 0);
         const bool is_summary = (current_step == total_steps - 1);
 
@@ -758,7 +759,7 @@ auto run_wizard() noexcept -> std::optional<UserSelections> {
     sel.user_pass   = inp_user_pass;
     sel.user_shell  = entry_at(shell_list, sel_user_shell);
     sel.kernel      = get_selected_kernel();
-    sel.desktop     = (server_mode) ? "" : get_selected_desktop();
+    sel.desktop     = server_mode ? "" : get_selected_desktop();
     sel.server_mode = server_mode;
     return sel;
 }

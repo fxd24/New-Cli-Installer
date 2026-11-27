@@ -21,7 +21,7 @@ namespace fs = std::filesystem;
 using namespace std::string_view_literals;
 
 namespace {
-using namespace gucc::display_manager;
+using namespace gucc::display_manager;  // NOLINT(google-build-using-namespace)
 
 constexpr std::array kPreferred = {
     Kind::Plasmalogin,

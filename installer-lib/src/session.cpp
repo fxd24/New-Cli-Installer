@@ -55,7 +55,7 @@ auto InstallSession::add_observer(InstallObserver& observer) noexcept -> gucc::u
         const std::scoped_lock lock(m_mutex);
         m_observers.push_back(&observer);
     }
-    return gucc::utils::ObserverHandle{[this, target = &observer, runner_handle = std::move(runner_handle)]() mutable noexcept {
+    return gucc::utils::ObserverHandle{[this, target = &observer, runner_handle = std::move(runner_handle)] mutable noexcept {
         runner_handle.reset();
         const std::scoped_lock lock(m_mutex);
         std::erase(m_observers, target);

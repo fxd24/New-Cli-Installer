@@ -46,7 +46,7 @@ auto is_swap_type_line(std::string_view line) noexcept -> bool {
 }
 
 auto rewrite_with_entry(std::string_view content, DropClause should_drop, std::string_view new_line) -> std::string {
-    auto kept = utils::split_lines(content)
+    const auto kept = utils::split_lines(content)
         | std::ranges::views::filter([should_drop](std::string_view line) { return !line.empty() && !should_drop(line); });
     return std::ranges::views::concat(kept, std::ranges::views::single(new_line))
         | std::ranges::views::join_with('\n')

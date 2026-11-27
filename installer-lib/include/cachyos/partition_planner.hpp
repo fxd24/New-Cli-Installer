@@ -137,7 +137,7 @@ struct ZfsDatasetChoice {
     -> std::expected<void, std::string>;
 
 /// @brief LUKS header version on disk.
-using LuksVersion = gucc::crypto::LuksVersion;
+using gucc::crypto::LuksVersion;
 
 /// @brief What you need to format a new LUKS partition.
 ///

@@ -30,7 +30,7 @@
 #include <ftxui/screen/screen.hpp>                 // for Screen
 #include <ftxui/screen/terminal.hpp>               // for Size
 
-using namespace ftxui;
+using namespace ftxui;  // NOLINT(google-build-using-namespace)
 using namespace std::string_view_literals;
 
 namespace {
@@ -97,7 +97,7 @@ auto framed(std::string_view title, Element body) noexcept -> Element {
 }
 
 auto buttons(std::function<void()> on_ok, std::function<void()> on_cancel) noexcept -> Component {
-    auto row = on_cancel
+    const auto row = on_cancel
         ? Container::Horizontal({
               Button("OK", std::move(on_ok), ButtonOption::WithoutBorder()),
               Renderer([] { return filler() | size(WIDTH, GREATER_THAN, 3); }),
@@ -164,7 +164,7 @@ class DialogLoop final {
         auto focused = static_cast<std::int32_t>(dialog.input ? children.size() - 2 : children.size());
         children.push_back(buttons(std::move(on_ok), cancellable ? m_screen.ExitLoopClosure() : std::function<void()>{}));
 
-        auto body = Container::Vertical(std::move(children), &focused);
+        const auto body = Container::Vertical(std::move(children), &focused);
         m_screen.Loop(Renderer(body, [&title, body] { return framed(title, body->Render()); }));
         return m_confirmed;
     }
@@ -195,7 +195,7 @@ auto rows_of(const std::vector<std::string>& entries) noexcept -> std::int32_t {
 
 namespace tui::detail {
 
-Element centered_widget(Component& container, std::string_view title, const Element& widget) noexcept {
+Element centered_widget(const Component& container, std::string_view title, const Element& widget) noexcept {
     return framed(title, vbox({widget, separator(), container->Render() | hcenter}));
 }
 
@@ -339,9 +339,9 @@ void menu_loop(std::string_view text, const std::vector<MenuEntry>& entries) noe
 
 Component wizard_menu_step(std::string_view label, const std::vector<std::string>& entries,
     std::int32_t* selected, std::function<void()> on_enter) noexcept {
-    auto opt     = MenuOption::Vertical();
-    opt.on_enter = std::move(on_enter);
-    auto menu    = Menu(&entries, selected, opt);
+    auto opt        = MenuOption::Vertical();
+    opt.on_enter    = std::move(on_enter);
+    const auto menu = Menu(&entries, selected, opt);
     return Renderer(menu, [menu, lbl = std::string{label}] {
         return vbox({
             text(lbl) | bold,
@@ -354,10 +354,10 @@ Component wizard_menu_step(std::string_view label, const std::vector<std::string
 Component wizard_input_step(std::string_view label, std::string* value,
     std::string_view placeholder, bool password, std::function<void()> on_enter) noexcept {
     InputOption opt;
-    opt.password  = password;
-    opt.multiline = false;
-    opt.on_enter  = std::move(on_enter);
-    auto input    = Input(value, std::string{placeholder}, opt);
+    opt.password     = password;
+    opt.multiline    = false;
+    opt.on_enter     = std::move(on_enter);
+    const auto input = Input(value, std::string{placeholder}, opt);
     return Renderer(input, [input, lbl = std::string{label}] {
         return vbox({
             text(lbl) | bold,

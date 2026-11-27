@@ -167,9 +167,8 @@ auto get_mkfs_command(FilesystemType fs_type) noexcept -> std::string_view {
         return "/usr/bin/mkfs.vfat -F32"sv;
     case FilesystemType::LinuxSwap:
         return "/usr/bin/mkswap"sv;
+    // ZFS uses different creation commands
     case FilesystemType::Zfs:
-        // ZFS uses different creation commands
-        return ""sv;
     case FilesystemType::Unknown:
     default:
         return ""sv;

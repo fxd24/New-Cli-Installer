@@ -10,7 +10,7 @@ CACHYOS_INSTALLER_EXPORT_BEGIN
 
 namespace cachyos::installer {
 
-[[nodiscard]] auto run_from_config(const InstallerConfig& config, InstallSession& session) noexcept -> ValidationResult;
+[[nodiscard]] auto run_from_config(const InstallerConfig& config, const InstallSession& session) noexcept -> ValidationResult;
 
 }  // namespace cachyos::installer
 

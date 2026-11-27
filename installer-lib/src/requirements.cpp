@@ -179,7 +179,7 @@ namespace cachyos::installer {
 
 void register_requirement(std::string_view id, RequirementChecker checker) noexcept {
     auto& reg = registry();
-    const std::lock_guard lock{reg.mtx};
+    const std::scoped_lock lock{reg.mtx};
 
     std::string id_str{id};
     if (!reg.checkers.contains(id_str)) {
@@ -190,7 +190,7 @@ void register_requirement(std::string_view id, RequirementChecker checker) noexc
 
 auto registered_requirement_ids() noexcept -> std::vector<std::string> {
     auto& reg = registry();
-    const std::lock_guard lock{reg.mtx};
+    const std::scoped_lock lock{reg.mtx};
     return reg.insertion_order;
 }
 
@@ -198,7 +198,7 @@ auto check_requirements(const RequirementsConfig& cfg) noexcept -> std::vector<R
     std::vector<std::pair<std::string, RequirementChecker>> snapshot;
     {
         auto& reg = registry();
-        const std::lock_guard lock{reg.mtx};
+        const std::scoped_lock lock{reg.mtx};
         snapshot.reserve(cfg.checks.size());
         for (const auto& id : cfg.checks) {
             if (const auto it = reg.checkers.find(id); it != reg.checkers.end()) {

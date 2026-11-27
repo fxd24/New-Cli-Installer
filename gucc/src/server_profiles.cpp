@@ -23,7 +23,7 @@ template <class T>
 auto stable_unique(std::vector<T> in) noexcept -> std::vector<T> {
     std::vector<T> out{};
     out.reserve(in.size());
-    for (auto& elem : in) {
+    for (const auto& elem : in) {
         if (!std::ranges::contains(out, elem)) {
             out.emplace_back(std::move(elem));
         }

@@ -107,9 +107,9 @@ auto parse_partition_number(std::string_view device) noexcept -> std::uint32_t {
 
 auto insert_partition_number(std::string_view device, std::uint32_t part_number) noexcept -> std::string {
     // preserve device path
-    const auto& device_path = [device]() {
-        bool use_full_path = device.starts_with(kDevPrefix);
-        auto disk_name     = get_disk_name_from_device(device);
+    const auto& device_path = [device] {
+        const bool use_full_path = device.starts_with(kDevPrefix);
+        auto disk_name           = get_disk_name_from_device(device);
         return use_full_path ? fmt::format(FMT_COMPILE("/dev/{}"), disk_name) : std::string{disk_name};
     }();
     // nvme case with partition number always after 'p'
@@ -191,7 +191,7 @@ auto list_partitions(std::string_view disk_device) noexcept -> std::vector<Parti
 }
 
 auto get_partition_schema(std::string_view disk_device) noexcept -> std::vector<fs::Partition> {
-    auto partitions = list_partitions(disk_device);
+    const auto partitions = list_partitions(disk_device);
     if (partitions.empty()) {
         return {};
     }

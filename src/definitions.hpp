@@ -25,10 +25,12 @@ inline constexpr auto BOLDMAGENTA = "\033[1m\033[35m"; /* Bold Magenta */
 inline constexpr auto BOLDCYAN    = "\033[1m\033[36m"; /* Bold Cyan */
 inline constexpr auto BOLDWHITE   = "\033[1m\033[37m"; /* Bold White */
 
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define output_inter(...)  fmt::print(__VA_ARGS__)
 #define error_inter(...)   fmt::print(stderr, fmt::fg(fmt::color::red), __VA_ARGS__)
 #define warning_inter(...) fmt::print(fmt::fg(fmt::color::yellow), __VA_ARGS__)
 #define info_inter(...)    fmt::print(fmt::fg(fmt::color::cyan), __VA_ARGS__)
 #define success_inter(...) fmt::print(fmt::fg(fmt::color::green), __VA_ARGS__)
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 #endif

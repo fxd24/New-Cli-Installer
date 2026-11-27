@@ -421,7 +421,7 @@ void uefi_bootloader() noexcept {
     if (!bootloader) { return; }
     /* clang-format on */
 
-    tui::state().bootloader = *bootloader;
+    tui::state().bootloader = bootloader;
     utils::install_bootloader(*bootloader);
 }
 
@@ -567,7 +567,7 @@ void select_bootloader_type() noexcept {
     if (!bootloader) { return; }
     /* clang-format on */
 
-    tui::state().bootloader = *bootloader;
+    tui::state().bootloader = bootloader;
     spdlog::info("Bootloader selected: {}", gucc::bootloader::bootloader_to_string(*bootloader));
 }
 
@@ -799,6 +799,7 @@ bool zfs_import_pool() noexcept {
     static constexpr auto zfs_menu_body = "Select a zpool from the list"sv;
     const auto zfs_zpool_name           = detail::select_value(zlist, zfs_menu_body);
     /* clang-format off */
+    // NOLINTNEXTLINE(readability-simplify-boolean-expr): not redundant with NDEVENV
     if (!zfs_zpool_name) { return false; }
     /* clang-format on */
 
@@ -1195,7 +1196,7 @@ auto gather_mount_selections() noexcept -> std::optional<utils::MountSelections>
 
 auto preview_partition_schema(const utils::MountSelections& selections) noexcept -> bool {
     std::string preview{"\n"};
-    auto out = std::back_inserter(preview);
+    const auto out = std::back_inserter(preview);
     preview += "═══ Partition Plan ═══\n\n";
 
     // Root
@@ -1218,13 +1219,13 @@ auto preview_partition_schema(const utils::MountSelections& selections) noexcept
         }
     }
 
-    preview += "\n";
+    preview += '\n';
 
     // ESP
     if (!selections.esp.device.empty()) {
         const auto& action = selections.esp.format_requested ? "format vfat"sv : "keep existing"sv;
         fmt::format_to(out, FMT_COMPILE("  Boot: {} ({}) → {}\n"), selections.esp.device, action, selections.esp.mountpoint);
-        preview += "\n";
+        preview += '\n';
     }
 
     // Swap
@@ -1250,7 +1251,7 @@ auto preview_partition_schema(const utils::MountSelections& selections) noexcept
         fmt::format_to(out, FMT_COMPILE("  {} → {} ({})\n"), p.device, p.mountpoint, action);
     }
     if (!selections.additional.empty()) {
-        preview += "\n";
+        preview += '\n';
     }
 
     preview += "─────────────────────────────\n";

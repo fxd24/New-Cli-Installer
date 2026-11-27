@@ -68,7 +68,7 @@ namespace gucc::crypto {
 
 auto luks_open(LuksVersion version, std::string_view luks_pass, std::string_view partition, std::string_view luks_name) noexcept -> Result<void> {
     const auto name = version_name(version);
-    auto cmd        = fmt::format(FMT_COMPILE("cryptsetup open --type {} {} {}"), name, partition, luks_name);
+    const auto cmd  = fmt::format(FMT_COMPILE("cryptsetup open --type {} {} {}"), name, partition, luks_name);
     return run_with_passphrase(cmd, luks_pass, "open luks partition"sv);
 }
 
@@ -78,12 +78,12 @@ auto luks_close(std::string_view luks_name) noexcept -> Result<void> {
 
 auto luks_format(LuksVersion version, std::string_view luks_pass, std::string_view partition, std::string_view additional_flags) noexcept -> Result<void> {
     const auto name = version_name(version);
-    auto cmd        = fmt::format(FMT_COMPILE("cryptsetup -q {} --type {} luksFormat {}"), additional_flags, name, partition);
+    const auto cmd  = fmt::format(FMT_COMPILE("cryptsetup -q {} --type {} luksFormat {}"), additional_flags, name, partition);
     return run_with_passphrase(cmd, luks_pass, "format luks partition"sv);
 }
 
 auto luks_add_key(std::string_view dest_file, std::string_view partition, std::string_view additional_flags) noexcept -> Result<void> {
-    auto cmd = fmt::format(FMT_COMPILE("cryptsetup -q {} luksAddKey {} {}"), additional_flags, partition, dest_file);
+    const auto cmd = fmt::format(FMT_COMPILE("cryptsetup -q {} luksAddKey {} {}"), additional_flags, partition, dest_file);
     return utils::exec_or_error(cmd, "add luks key"sv);
 }
 
@@ -92,7 +92,7 @@ auto luks_embed_keyfile(std::string_view dest_file, std::string_view mountpoint,
     // 1. Generate keyfile if it doesn't exist yet
     if (!fs::exists(dest_file)) {
         // TODO(vnepogodin): refactor subprocess exit code and print stderr captured output on failure
-        auto cmd = fmt::format(FMT_COMPILE("dd bs=512 count=4 if=/dev/urandom of={} iflag=fullblock"), dest_file);
+        const auto cmd = fmt::format(FMT_COMPILE("dd bs=512 count=4 if=/dev/urandom of={} iflag=fullblock"), dest_file);
         if (auto res = utils::exec_or_error(cmd, "generate keyfile"sv); !res) {
             spdlog::error("Failed to generate luks keyfile: {}!", dest_file);
             return res;

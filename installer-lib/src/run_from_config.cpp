@@ -15,7 +15,7 @@
 
 namespace cachyos::installer {
 
-auto run_from_config(const InstallerConfig& config, InstallSession& session) noexcept -> ValidationResult {
+auto run_from_config(const InstallerConfig& config, const InstallSession& session) noexcept -> ValidationResult {
     const auto refuse = [](std::string error) {
         return ValidationResult{.success = false, .errors = {std::move(error)}, .warnings = {}};
     };

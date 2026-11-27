@@ -28,7 +28,7 @@ struct DesktopMatch {
     bool needs_xorg;
 };
 
-static constexpr std::array kDesktopMatches{
+constexpr std::array kDesktopMatches{
     DesktopMatch{.keyword = "i3wm"sv, .needs_xorg = true},
     DesktopMatch{.keyword = "sway"sv, .needs_xorg = false},
     DesktopMatch{.keyword = "kde"sv, .needs_xorg = true},
@@ -190,7 +190,7 @@ auto get_pkglist_desktop(std::string_view desktop_env, NetProfileInfo net_profil
     std::vector<std::string> pkg_list{};
 
     const auto append_profile_packages = [&](std::string_view name) noexcept {
-        auto profile = std::ranges::find(*desktop_net_profs, name, &profile::DesktopProfile::profile_name);
+        const auto profile = std::ranges::find(*desktop_net_profs, name, &profile::DesktopProfile::profile_name);
         if (profile == desktop_net_profs->end()) {
             spdlog::warn("net profiles: desktop.{} profile not found. skipping..", name);
             return;

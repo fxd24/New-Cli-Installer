@@ -24,7 +24,7 @@ using namespace std::string_view_literals;
 
 namespace {
 
-static constexpr auto kTargetPacmanConf = "/tmp/cachyos-installer-pacman.conf"sv;
+constexpr auto kTargetPacmanConf = "/tmp/cachyos-installer-pacman.conf"sv;
 
 // pacstrap carries only the arch mirrorlist over
 constexpr std::array kRankedMirrorlists{"cachyos-mirrorlist"sv, "cachyos-v3-mirrorlist"sv, "cachyos-v4-mirrorlist"sv};
@@ -34,6 +34,8 @@ struct RemoveOnExit final {
     explicit RemoveOnExit(std::string_view file) noexcept : path(file) { }
     RemoveOnExit(const RemoveOnExit&)            = delete;
     RemoveOnExit& operator=(const RemoveOnExit&) = delete;
+    RemoveOnExit(RemoveOnExit&&)                 = delete;
+    RemoveOnExit& operator=(RemoveOnExit&&)      = delete;
     ~RemoveOnExit() {
         std::error_code ec{};
         std::filesystem::remove(path, ec);

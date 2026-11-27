@@ -32,7 +32,7 @@ using cachyos::installer::MountSelections;
 
 // helper type for the visitor
 template <class... Ts>
-// NOLINTNEXTLINE(fuchsia-multiple-inheritance): the standard overload-set idiom.
+// NOLINTNEXTLINE(fuchsia-multiple-inheritance,misc-multiple-inheritance): the standard overload-set idiom.
 struct overloads : Ts... {
     using Ts::operator()...;
 };

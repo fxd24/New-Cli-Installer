@@ -47,10 +47,10 @@
 #include <fmt/compile.h>
 #include <fmt/ranges.h>
 
-#if defined(__clang__)
+#ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wold-style-cast"
-#elif defined(__GNUC__)
+#elifdef __GNUC__
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wuseless-cast"
 #pragma GCC diagnostic ignored "-Wold-style-cast"
@@ -59,9 +59,9 @@
 #include <rapidjson/document.h>
 #include <rapidjson/istreamwrapper.h>
 
-#if defined(__clang__)
+#ifdef __clang__
 #pragma clang diagnostic pop
-#elif defined(__GNUC__)
+#elifdef __GNUC__
 #pragma GCC diagnostic pop
 #endif
 
@@ -240,7 +240,7 @@ auto auto_partition() noexcept -> std::vector<gucc::fs::Partition> {
         spdlog::error("{}", result.error());
         return {};
     }
-    auto& partitions = *result;
+    const auto& partitions = *result;
 
     utils::dump_partitions_to_log(partitions);
     return partitions;
@@ -279,7 +279,7 @@ void find_partitions(PartitionPurpose purpose) noexcept {
     static constexpr std::array kLvmPvTypes{"part"sv, "crypt"sv};
     static constexpr std::array kEncryptTypes{"part"sv, "lvm"sv};
     static constexpr std::array kAnyTypes{"part"sv, "lvm"sv, "crypt"sv};
-    const auto include_types = [purpose]() -> std::span<const std::string_view> {
+    const auto include_types = [purpose] -> std::span<const std::string_view> {
         switch (purpose) {
         case PartitionPurpose::LvmPv:
             return kLvmPvTypes;

@@ -55,7 +55,7 @@ auto follow_process_log_task(ProcessTask task, Decorator box_size) noexcept -> b
 
     const auto push_line = [&](std::string_view line) {
         {
-            const std::lock_guard lk{log_mtx};
+            const std::scoped_lock lk{log_mtx};
             lines.emplace_back(line);
             if (lines.size() > kMaxLines) {
                 lines.pop_front();
@@ -76,7 +76,7 @@ auto follow_process_log_task(ProcessTask task, Decorator box_size) noexcept -> b
         screen.PostEvent(Event::Custom);
     });
 
-    auto handle_exit = [&] {
+    const auto handle_exit = [&] {
         if (!task_done) {
             // cancel in-flight work
             runner.cancel();
@@ -85,14 +85,14 @@ auto follow_process_log_task(ProcessTask task, Decorator box_size) noexcept -> b
         screen.ExitLoopClosure()();
     };
 
-    auto button_back = Button("Back", handle_exit, ButtonOption::WithoutBorder());
-    auto container   = Container::Horizontal({button_back});
+    const auto button_back = Button("Back", handle_exit, ButtonOption::WithoutBorder());
+    auto container         = Container::Horizontal({button_back});
 
-    auto renderer = Renderer(container, [&] {
+    const auto renderer = Renderer(container, [&] {
         std::vector<std::string> snapshot;
         {
             // newest first
-            const std::lock_guard lk{log_mtx};
+            const std::scoped_lock lk{log_mtx};
             snapshot.assign(lines.rbegin(), lines.rend());
         }
         return tui::detail::centered_widget(container, "New CLI Installer",

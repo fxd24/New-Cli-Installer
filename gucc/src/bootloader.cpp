@@ -19,6 +19,7 @@
 using namespace std::string_literals;
 using namespace std::string_view_literals;
 
+// NOLINTBEGIN(cppcoreguidelines-macro-usage)
 #define CONV_REQ_F(needle, f)               \
     if (line.starts_with(needle)) {         \
         return fmt::format(needle "{}", f); \
@@ -52,6 +53,7 @@ using namespace std::string_view_literals;
         }                                                                       \
         return {"#" needle default_val};                                        \
     }
+// NOLINTEND(cppcoreguidelines-macro-usage)
 
 namespace {
 

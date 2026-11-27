@@ -24,7 +24,7 @@ struct MenuEntry {
 };
 inline constexpr auto kLeaveMenu = [] { return false; };
 
-auto centered_widget(ftxui::Component& container, std::string_view title, const ftxui::Element& widget) noexcept -> ftxui::Element;
+auto centered_widget(const ftxui::Component& container, std::string_view title, const ftxui::Element& widget) noexcept -> ftxui::Element;
 auto multiline_text(std::string_view content) noexcept -> ftxui::Element;
 auto multiline_text(const std::vector<std::string>& lines) noexcept -> ftxui::Element;
 

@@ -26,7 +26,7 @@ auto parse_subvolume_list(std::string_view output, std::string_view filter_prefi
         }
 
         BtrfsSubvolumeInfo snap{};
-        std::string_view sv{line};
+        const std::string_view sv{line};
 
         if (auto val = extract_after(sv, "ID "sv)) {
             snap.id = parse_uint<std::uint64_t>(*val).value_or(0);

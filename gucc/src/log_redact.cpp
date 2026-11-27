@@ -26,7 +26,7 @@ void register_secret(std::string_view secret) noexcept {
         return;
     }
 
-    const std::lock_guard<std::mutex> lock(g_secrets_mutex);
+    const std::scoped_lock lock(g_secrets_mutex);
     if (std::ranges::contains(g_secrets, secret)) {
         return;
     }
@@ -35,7 +35,7 @@ void register_secret(std::string_view secret) noexcept {
 }
 
 void clear_secrets() noexcept {
-    const std::lock_guard<std::mutex> lock(g_secrets_mutex);
+    const std::scoped_lock lock(g_secrets_mutex);
     g_secrets.clear();
     g_has_secrets.store(false, std::memory_order_relaxed);
 }
@@ -49,7 +49,7 @@ auto redact(std::string_view line) noexcept -> std::string {
         return std::string{line};
     }
 
-    const std::lock_guard<std::mutex> lock(g_secrets_mutex);
+    const std::scoped_lock lock(g_secrets_mutex);
     std::string result{line};
     for (const auto& secret : g_secrets) {
         std::size_t pos{};

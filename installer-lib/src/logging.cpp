@@ -89,7 +89,7 @@ void attach_callback_sink(std::function<void(std::string_view)> on_line) noexcep
         [on_line = std::move(on_line), formatter = std::move(formatter)](const spdlog::details::log_msg& msg) {
             spdlog::memory_buf_t buf;
             formatter->format(msg, buf);
-            std::string_view formatted{buf.data(), buf.size()};
+            const std::string_view formatted{buf.data(), buf.size()};
             const auto last = formatted.find_last_not_of("\r\n");
             on_line(last == std::string_view::npos ? std::string_view{} : formatted.substr(0, last + 1));
         });

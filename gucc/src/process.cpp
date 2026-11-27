@@ -244,7 +244,7 @@ auto ProcessRunner::Impl::launch(std::vector<std::string> argv, std::string_view
         result.output.append(chunk);
         assembler.feed(chunk, emit);
     };
-    const auto conclude = [&]() -> ProcessResult {
+    const auto conclude = [&] -> ProcessResult {
         assembler.flush(emit);
         if (result.output.ends_with('\n')) {
             result.output.pop_back();
@@ -325,13 +325,13 @@ auto ProcessRunner::Impl::launch(std::vector<std::string> argv, std::string_view
     }
 
     std::array<char, 8192> buf{};
-    std::uint32_t bytes_read{};
-    do {
-        bytes_read = subprocess_read_stdout(&process, buf.data(), static_cast<std::uint32_t>(buf.size()));
-        if (bytes_read > 0) {
-            consume(std::string_view{buf.data(), bytes_read});
+    while (true) {
+        const std::uint32_t bytes_read = subprocess_read_stdout(&process, buf.data(), static_cast<std::uint32_t>(buf.size()));
+        if (bytes_read == 0) {
+            break;
         }
-    } while (bytes_read != 0);
+        consume(std::string_view{buf.data(), bytes_read});
+    }
 
     int ret{-1};
     if (subprocess_join(&process, &ret) != 0) {
@@ -363,7 +363,7 @@ ProcessRunner::~ProcessRunner() = default;
 auto ProcessRunner::add_observer(ExecutionObserver& observer) noexcept -> ObserverHandle {
     const std::scoped_lock lock(m_impl->observers_mutex);
     m_impl->observers.push_back(&observer);
-    return ObserverHandle{[impl = m_impl.get(), target = &observer]() noexcept {
+    return ObserverHandle{[impl = m_impl.get(), target = &observer] noexcept {
         const std::scoped_lock lock(impl->observers_mutex);
         std::erase(impl->observers, target);
     }};
@@ -458,7 +458,7 @@ auto run_interactive(const std::vector<std::string>& argv, std::string_view inpu
 
     // posix_spawnp never writes to argv
     const auto c_argv = c_string_array(argv);
-    auto* const spawn_argv = const_cast<char* const*>(c_argv.data());  // NOLINT(cppcoreguidelines-pro-type-const-cast)
+    const auto* const spawn_argv = const_cast<char* const*>(c_argv.data());  // NOLINT(cppcoreguidelines-pro-type-const-cast)
 
     pid_t pid{};
     const auto spawn_err = ::posix_spawnp(&pid, c_argv.front(), &actions, nullptr, spawn_argv, environ);

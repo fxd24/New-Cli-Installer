@@ -112,7 +112,7 @@ inline T to_floating(std::string_view str) {
 }
 
 // convert number, unit to bytes
-constexpr inline double convert_unit(const double number, std::string_view unit) {
+constexpr double convert_unit(const double number, std::string_view unit) {
     if (unit == "KB" || unit == "K") {  // assuming KiB not KB
         return number * 1024;
     } else if (unit == "MB" || unit == "M") {

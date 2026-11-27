@@ -262,6 +262,7 @@ auto preview_partition_schema(const std::vector<fs::Partition>& partitions, std:
     constexpr auto is_subvolume_entry = [](const fs::Partition& part) { return part.subvolume.has_value(); };
     constexpr auto is_partition_entry = std::not_fn(is_subvolume_entry);
 
+    // NOLINTNEXTLINE(misc-const-correctness): filter_view is not const-iterable
     auto preview_rows = partitions | std::ranges::views::filter(is_partition_entry) | std::ranges::views::transform(to_preview_row);
     for (const auto& row : preview_rows) {
         preview += fmt::format(FMT_COMPILE("{:<20} {:<12} {:<12} {:<15} {}\n"),
@@ -275,6 +276,7 @@ auto preview_partition_schema(const std::vector<fs::Partition>& partitions, std:
         preview += fmt::format(FMT_COMPILE("{:<20} {:<15}\n"), "Subvolume", "Mount Point");
         preview += std::string(40, '-') + "\n";
 
+        // NOLINTNEXTLINE(misc-const-correctness): filter_view is not const-iterable
         auto subvols = partitions | std::ranges::views::filter(is_subvolume_entry)
             | std::ranges::views::transform([](const fs::Partition& part) {
                   return std::pair<std::string_view, std::string_view>{*part.subvolume, part.mountpoint};
@@ -287,7 +289,7 @@ auto preview_partition_schema(const std::vector<fs::Partition>& partitions, std:
     // insert informative stuff that we might want at hand
     const auto& validation = validate_partition_schema(partitions, device, is_efi);
     if (!validation.errors.empty() || !validation.warnings.empty()) {
-        preview += "\n";
+        preview += '\n';
         for (const auto& error : validation.errors) {
             preview += fmt::format(FMT_COMPILE("[ERROR] {}\n"), error);
         }

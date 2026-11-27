@@ -124,6 +124,7 @@ struct CryptoState {
 };
 
 /// Contains explicit typed params instead of reading global state.
+// NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): installed API, fields are grouped by meaning
 struct InstallContext {
     /// Modes to define installer boot process.
     enum class SystemMode : std::uint8_t {

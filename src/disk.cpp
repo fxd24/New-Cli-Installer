@@ -115,7 +115,7 @@ auto select_btrfs_subvolumes(std::string_view root_mountpoint) noexcept -> std::
 }
 
 auto mount_existing_subvols(std::vector<gucc::fs::Partition>& partitions) noexcept -> bool {
-    auto root_part = find_root_btrfs_part(partitions);
+    const auto* root_part = find_root_btrfs_part(partitions);
     if (root_part == nullptr) {
         spdlog::error("mount_existing_subvols: unable to find btrfs root part");
         return false;

@@ -14,9 +14,9 @@ namespace gucc::fetch {
 auto fetch_file(std::string_view url) noexcept -> std::optional<std::string> {
     using namespace std::chrono_literals;
 
-    auto timeout     = cpr::Timeout{30s};
-    auto response    = cpr::Get(cpr::Url{url}, timeout);
-    auto status_code = static_cast<std::int32_t>(response.status_code);
+    const auto timeout = cpr::Timeout{30s};
+    auto response      = cpr::Get(cpr::Url{url}, timeout);
+    auto status_code   = static_cast<std::int32_t>(response.status_code);
 
     static constexpr auto FILE_URL_PREFIX = "file://"sv;
     if (cpr::status::is_success(status_code) || (url.starts_with(FILE_URL_PREFIX) && status_code == 0 && !response.text.empty())) {

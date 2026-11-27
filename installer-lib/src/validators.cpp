@@ -99,7 +99,7 @@ auto is_valid_zfs_dataset_name(std::string_view name) noexcept -> bool {
 auto is_valid_zfs_property(std::string_view assignment) noexcept -> bool {
     // native `[a-z][a-z0-9_]*` or user `module:name` over [a-z0-9:+._-]
     // https://openzfs.github.io/openzfs-docs/man/master/7/zfsprops.7.html
-    const auto [whole, user] = ctre::match<"(?:[a-z][a-z0-9_]*|([a-z0-9+._\\-]*:[a-z0-9:+._\\-]*))=[A-Za-z0-9/._:+@,=\\-]+">(assignment);
+    const auto [whole, user] = ctre::match<R"((?:[a-z][a-z0-9_]*|([a-z0-9+._\-]*:[a-z0-9:+._\-]*))=[A-Za-z0-9/._:+@,=\-]+)">(assignment);
     return whole && user.size() <= 256;
 }
 

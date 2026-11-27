@@ -26,7 +26,7 @@ namespace {
 
 namespace json = gucc::detail::lsblk_json;
 
-using BlockDevice = gucc::disk::BlockDevice;
+using gucc::disk::BlockDevice;
 
 auto to_block_device(const rapidjson::Value& obj) -> BlockDevice {
     auto device      = BlockDevice{};

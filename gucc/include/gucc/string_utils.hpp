@@ -103,6 +103,7 @@ constexpr auto contains(string_findable auto const& str, std::string_view needle
     return str.contains(needle);
 }
 
+// NOLINTBEGIN(cppcoreguidelines-missing-std-forward)
 template <std::ranges::viewable_range R>
 constexpr auto index_viewable_range(R&& rng, std::ranges::range_difference_t<R> n) noexcept {
     return std::ranges::next(std::ranges::begin(rng), n);
@@ -112,6 +113,7 @@ template <std::ranges::viewable_range R>
 constexpr auto size_viewable_range(R&& rng) noexcept {
     return std::ranges::distance(std::ranges::begin(rng), std::ranges::end(rng));
 }
+// NOLINTEND(cppcoreguidelines-missing-std-forward)
 
 /// @brief Extract value after a prefix until delimiter.
 /// @param str The string to search in.
@@ -120,9 +122,9 @@ constexpr auto size_viewable_range(R&& rng) noexcept {
 /// @return The extracted value, or nullopt if prefix not found.
 constexpr auto extract_after(std::string_view str, std::string_view prefix, char delim = ' ') noexcept
     -> std::optional<std::string_view> {
-    if (auto pos = str.find(prefix); pos != std::string_view::npos) {
-        auto start = pos + prefix.size();
-        auto end   = str.find(delim, start);
+    if (const auto pos = str.find(prefix); pos != std::string_view::npos) {
+        const auto start = pos + prefix.size();
+        const auto end   = str.find(delim, start);
         return str.substr(start, end == std::string_view::npos ? str.size() - start : end - start);
     }
     return std::nullopt;
@@ -137,8 +139,8 @@ inline constexpr std::string_view kBlankChars{" \t\r"};
 /// @param str The string to trim.
 /// @return The trimmed string view.
 constexpr auto ltrim(std::string_view str) noexcept -> std::string_view {
-    auto it       = std::ranges::find_if_not(str, [](char ch) { return kWhitespaceChars.contains(ch); });
-    auto last_pos = std::ranges::distance(str.begin(), it);
+    const auto* it      = std::ranges::find_if_not(str, [](char ch) { return kWhitespaceChars.contains(ch); });
+    const auto last_pos = std::ranges::distance(str.begin(), it);
     return str.substr(static_cast<size_t>(last_pos));
 }
 
@@ -146,8 +148,8 @@ constexpr auto ltrim(std::string_view str) noexcept -> std::string_view {
 /// @param str The string to trim.
 /// @return The trimmed string view.
 constexpr auto rtrim(std::string_view str) noexcept -> std::string_view {
-    auto it       = std::ranges::find_if_not(str | std::ranges::views::reverse, [](char ch) { return kWhitespaceChars.contains(ch); });
-    auto last_pos = std::ranges::distance(str.rbegin(), it);
+    const auto it       = std::ranges::find_if_not(str | std::ranges::views::reverse, [](char ch) { return kWhitespaceChars.contains(ch); });
+    const auto last_pos = std::ranges::distance(str.rbegin(), it);
     return str.substr(0, str.size() - static_cast<size_t>(last_pos));
 }
 

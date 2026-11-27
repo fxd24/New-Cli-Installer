@@ -87,7 +87,7 @@ auto check_root() noexcept -> bool {
 
 auto is_connected() noexcept -> bool {
     /* clang-format off */
-    auto r = cpr::Get(cpr::Url{"https://cachyos.org"},
+    const auto r = cpr::Get(cpr::Url{"https://cachyos.org"},
              cpr::Timeout{15s});
     /* clang-format on */
     return cpr::status::is_success(static_cast<std::int32_t>(r.status_code))
